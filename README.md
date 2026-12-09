@@ -32,21 +32,32 @@ The board runs the client only; the SIP server runs separately.
 ```bash
 git clone https://github.com/lupin-santh/demo-voice-call.git
 cd demo-voice-call
-./scripts/deploy-board.sh
+./scripts/install.sh
 ./scripts/run-app.sh
 ```
 
-The deployment script installs dependencies, builds `voipd`, and installs it in your home directory. Run it as a normal desktop user, not with `sudo`.
+The install script installs dependencies, builds `voipd`, and installs the daemon, UI, and the same launch script under `~/.local`. Run it as a normal desktop user, not with `sudo`. After installation, you can also launch `~/.local/bin/run-app.sh` directly.
 
 In the login page, enter the SIP server address, extension account, and password. Closing the window or pressing `Ctrl+C` stops both the UI and `voipd`.
 
 Useful commands:
 
 ```bash
-./scripts/deploy-board.sh --keep-config  # Update without replacing the saved account
-./scripts/board-check.sh                 # Check the board and audio environment
-VOIP_LOG=1 ./scripts/run-app.sh           # Print logs to the terminal
+./scripts/install.sh --keep-config              # Update without replacing the saved account
+./scripts/install.sh --skip-apt --keep-config   # Skip package installation when dependencies are ready
+./scripts/install.sh --autostart --keep-config  # Launch after graphical login
+./scripts/board-check.sh                        # Check the board and audio environment
+VOIP_LOG=1 ./scripts/run-app.sh                  # Print logs to the terminal
 ```
+
+Without administrator privileges, install into `~/voip-local` using a local sysroot:
+
+```bash
+./scripts/install.sh --no-sudo
+"$HOME/voip-local/bin/run-app.sh"
+```
+
+This mode uses `~/voip-local/etc/voipd.conf`; the standard mode uses `~/.config/voipd/voipd.conf`.
 
 ## Project structure
 
@@ -55,7 +66,7 @@ src/ui/       GTK 4 interface and stylesheet
 src/voipd/    SIP, media, and D-Bus service
 src/tools/    Audio and WAV analysis utilities
 src/poc/      Protocol and audio prototypes
-scripts/      Deployment, launch, and board-check scripts
+scripts/      Unified install, launch, and board-check scripts
 assets/       App screenshot and ringtone
 tests/        Simulation and live-server tests
 ```

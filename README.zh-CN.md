@@ -32,21 +32,32 @@
 ```bash
 git clone https://github.com/lupin-santh/demo-voice-call.git
 cd demo-voice-call
-./scripts/deploy-board.sh
+./scripts/install.sh
 ./scripts/run-app.sh
 ```
 
-部署脚本会安装依赖、构建 `voipd`，并将其安装到用户主目录。请以普通桌面用户身份运行，不要使用 `sudo`。
+安装脚本会安装依赖、构建 `voipd`，并将后台、界面和同一个运行脚本安装到 `~/.local`。请以普通桌面用户身份运行，不要使用 `sudo`。安装后也可直接运行 `~/.local/bin/run-app.sh`。
 
 在登录页输入 SIP 服务器地址、分机账号和密码。关闭窗口或按 `Ctrl+C` 会同时停止 UI 和 `voipd`。
 
 常用命令：
 
 ```bash
-./scripts/deploy-board.sh --keep-config  # 更新部署，保留已保存的账号
-./scripts/board-check.sh                 # 检查开发板和音频环境
-VOIP_LOG=1 ./scripts/run-app.sh           # 将日志打印到终端
+./scripts/install.sh --keep-config              # 更新部署，保留已保存的账号
+./scripts/install.sh --skip-apt --keep-config   # 依赖已准备好时跳过装包
+./scripts/install.sh --autostart --keep-config  # 登录图形桌面后自动启动
+./scripts/board-check.sh                        # 检查开发板和音频环境
+VOIP_LOG=1 ./scripts/run-app.sh                  # 将日志打印到终端
 ```
+
+没有管理员权限时，使用本地 sysroot 安装到 `~/voip-local`：
+
+```bash
+./scripts/install.sh --no-sudo
+"$HOME/voip-local/bin/run-app.sh"
+```
+
+此模式使用 `~/voip-local/etc/voipd.conf`；普通模式使用 `~/.config/voipd/voipd.conf`。
 
 ## 项目结构
 
@@ -55,7 +66,7 @@ src/ui/       GTK 4 界面和样式
 src/voipd/    SIP、媒体和 D-Bus 服务
 src/tools/    音频与 WAV 分析工具
 src/poc/      协议和音频原型
-scripts/      部署、启动和开发板检查脚本
+scripts/      统一安装、运行和开发板检查脚本
 assets/       应用截图和铃声
 tests/        模拟测试和真实服务器测试
 ```

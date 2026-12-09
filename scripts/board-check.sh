@@ -3,10 +3,12 @@
 set -u
 
 CONF="${HOME}/.config/voipd/voipd.conf"
+BIN="$HOME/.local/bin/voipd"
 while (($#)); do
   case "$1" in
     --config) [[ $# -ge 2 ]] || { echo "--config 缺少参数" >&2; exit 2; }; CONF="$2"; shift 2 ;;
-    -h|--help) echo "用法：$0 [--config FILE]"; exit 0 ;;
+    --binary) [[ $# -ge 2 ]] || { echo "--binary 缺少参数" >&2; exit 2; }; BIN="$2"; shift 2 ;;
+    -h|--help) echo "用法：$0 [--config FILE] [--binary FILE]"; exit 0 ;;
     *) echo "未知参数：$1" >&2; exit 2 ;;
   esac
 done
@@ -28,7 +30,6 @@ for cmd in g++ pkg-config python3 dbus-run-session pactl; do
   command -v "$cmd" >/dev/null 2>&1 && ok "命令存在：$cmd" || bad "缺少命令：$cmd"
 done
 
-BIN="$HOME/.local/bin/voipd"
 if [[ -x "$BIN" ]]; then
   ok "voipd 已安装：$BIN"
   if ldd "$BIN" 2>/dev/null | grep -q 'not found'; then
